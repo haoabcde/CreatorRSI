@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# cheat-on-content / uninstall.sh
+# CreatorRSI / uninstall.sh
 #
-# Removes the 20 cheat-on-content skills from Claude Code and/or Codex skill dirs.
+# Removes the CreatorRSI skills from Claude Code and/or Codex skill dirs.
 #
 # Does NOT touch any content project's data (.cheat-state.json, predictions/,
 # rubric_notes.md, candidates.md, etc.) — those live in your content directories
@@ -18,6 +18,7 @@
 set -euo pipefail
 
 SUB_SKILLS=(
+  creator-rsi
   cheat-init
   cheat-learn-from
   cheat-seed
@@ -100,7 +101,9 @@ is_our_copy() {
   local target="$1" source="$2"
   # A copied install is safe to remove only while it still exactly matches this
   # source package. A modified or unrelated directory is user-owned.
-  diff -qr -x .git "$source" "$target" >/dev/null 2>&1
+  # A local notebook created after installation belongs to the user.
+  [[ -z "$(find "$target" -name .creator-rsi -print -quit)" ]] || return 1
+  diff -qr -x .git -x .creator-rsi "$source" "$target" >/dev/null 2>&1
 }
 
 remove_skills() {
@@ -109,7 +112,7 @@ remove_skills() {
   shift 2
 
   echo ""
-  echo "Removing cheat-on-content from $label:"
+  echo "Removing CreatorRSI from $label:"
   echo "  target: $target_dir/"
   echo ""
 
@@ -158,5 +161,5 @@ echo "Note: your content projects' data (predictions/, rubric_notes.md, .cheat-s
 echo "      .cheat-hooks/, candidates.md, etc.) are NOT touched. They live in each content"
 echo "      project directory. To clean a specific content project, delete those files manually."
 echo ""
-echo "To re-install: bash install.sh [--codex|--all] (from cheat-on-content source root)"
+echo "To re-install: bash install.sh [--codex|--all] (from CreatorRSI source root)"
 echo ""

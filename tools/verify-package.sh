@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# One-shot package verification for cheat-on-content maintainers.
+# One-shot package verification for CreatorRSI maintainers.
 # It is intentionally local-only: no network calls and no user project writes.
 
 set -uo pipefail
@@ -29,7 +29,7 @@ check_cmd() {
   rm -f /tmp/cheat-verify.$$.out /tmp/cheat-verify.$$.err
 }
 
-echo "== cheat-on-content package verification =="
+echo "== CreatorRSI package verification =="
 echo "root: $ROOT"
 echo
 
@@ -49,10 +49,10 @@ done < <(
   ' "$ROOT/install.sh"
 )
 
-if [[ "${#skills[@]}" -eq 16 ]]; then
-  pass "install.sh declares 16 sub-skills"
+if [[ "${#skills[@]}" -eq 17 ]]; then
+  pass "install.sh declares 17 sub-skills"
 else
-  fail "install.sh declares ${#skills[@]} sub-skills, expected 16"
+  fail "install.sh declares ${#skills[@]} sub-skills, expected 17"
 fi
 
 for skill in "${skills[@]}"; do
@@ -179,6 +179,7 @@ check_cmd "migrate_state.py --help" python3 "$ROOT/tools/migrate_state.py" --hel
 check_cmd "test_migrate_state.py" python3 "$ROOT/tools/test_migrate_state.py"
 check_cmd "workflow_guard_test.sh" bash "$ROOT/tools/workflow_guard_test.sh"
 check_cmd "content_guard_test.sh" bash "$ROOT/tools/content_guard_test.sh"
+check_cmd "creator-rsi tests" python3 "$ROOT/tools/test_creator_rsi.py"
 check_cmd "check_markdown_links.py" python3 "$ROOT/tools/check_markdown_links.py"
 
 echo
@@ -223,10 +224,10 @@ fi
 
 echo
 echo "== install help =="
-if bash "$ROOT/install.sh" --help | grep -q "16 sub-skills"; then
-  pass "install.sh --help reports 16 sub-skills"
+if bash "$ROOT/install.sh" --help | grep -q "17 sub-skills"; then
+  pass "install.sh --help reports 17 sub-skills"
 else
-  fail "install.sh --help does not report 18 sub-skills"
+  fail "install.sh --help does not report 17 sub-skills"
 fi
 
 echo

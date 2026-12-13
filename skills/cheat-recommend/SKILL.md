@@ -7,6 +7,8 @@ allowed-tools: Read, Glob, Grep
 
 # /cheat-recommend — 候选池排序推荐
 
+如果用户希望根据已发布视频的播放、留存或涨粉来选下一条，先走 [CreatorRSI 历史复盘](../creator-rsi/SKILL.md)，即使没有候选池也可以做。仅在需要按评分排列候选稿时使用以下流程。
+
 读 candidates.md → 按 composite 排序 → 输出 top N 推荐，每条带评分细节 + 锚点对比 + 推荐理由。
 
 ## Overview

@@ -11,6 +11,7 @@ Icon?
 .codex/
 .playwright-mcp/
 .local-artifacts/
+.creator-rsi/
 
 # Python
 __pycache__/

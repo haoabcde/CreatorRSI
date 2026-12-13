@@ -18,6 +18,7 @@
 
 # Local cache and generated hook copies.
 .cheat-cache/
+.creator-rsi/
 .cheat-hooks/
 .debug/
 

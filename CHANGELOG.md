@@ -1,12 +1,18 @@
 # Changelog
 
-All notable changes to cheat-on-content will be documented here.
+这里记录 CreatorRSI 及其前身的主要变化。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
 ---
 
 ## [Unreleased]
+
+### CreatorRSI（2026-12-14）
+
+- 公开项目由 `cheat-content-hub` 更名为 CreatorRSI。保留原有 `cheat-*` 命令和频道状态。
+- 增加[视频复盘](docs/video-review.md)。可以从历史播放记录推荐下一条选题，并按事前约定检查剪辑建议的效果。
+- 增加[视频风格库](skills/creator-rsi/SKILL.md)。可收藏镜头、关键帧、教程和练习笔记，在本地离线检索。
 
 ### Removed — 配图 / 排版 skill 改为引导自建（2026-09-20）
 

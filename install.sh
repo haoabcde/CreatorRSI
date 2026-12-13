@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# cheat-on-content / install.sh
+# CreatorRSI / install.sh
 #
-# Symlinks the 16 sub-skills into Claude Code and/or Codex skill directories so
+# Symlinks the 17 sub-skills into Claude Code and/or Codex skill directories so
 # agents can find them globally. Re-runnable safely (overwrite after confirmation).
 #
 # After install, in any content project directory: open Claude Code → say "初始化"
@@ -24,6 +24,7 @@
 set -euo pipefail
 
 SUB_SKILLS=(
+  creator-rsi
   cheat-init
   cheat-learn-from
   cheat-seed
@@ -132,17 +133,17 @@ for arg in "$@"; do
   esac
 done
 
-# Sanity check: confirm we're in the cheat-on-content root
+# Sanity check: confirm we're in the CreatorRSI root
 if [[ ! -f "$SCRIPT_DIR/SKILL.md" ]]; then
   echo "❌ Missing: $SCRIPT_DIR/SKILL.md"
-  echo "   Are you running install.sh from the cheat-on-content root?"
+  echo "   Are you running install.sh from the CreatorRSI root?"
   exit 1
 fi
 
 for s in "${SUB_SKILLS[@]}"; do
   if [[ ! -f "$SCRIPT_DIR/skills/$s/SKILL.md" ]]; then
     echo "❌ Missing: $SCRIPT_DIR/skills/$s/SKILL.md"
-    echo "   Are you running install.sh from the cheat-on-content root?"
+    echo "   Are you running install.sh from the CreatorRSI root?"
     exit 1
   fi
 done
@@ -191,7 +192,7 @@ install_skills() {
   mkdir -p "$target_dir"
 
   echo ""
-  echo "Installing cheat-on-content for $label (mode: $MODE)"
+  echo "Installing CreatorRSI for $label (mode: $MODE)"
   echo "  source: $SCRIPT_DIR"
   echo "  target: $target_dir/"
   echo ""
@@ -209,9 +210,17 @@ install_skills() {
       ln -s "$src" "$dst"
       echo "  ✓ symlinked: $s"
     else
-      cp -R "$src" "$dst"
       if [[ "$s" == "cheat-on-content" ]]; then
-        rm -rf "$dst/.git"
+        # Local video records and notebooks do not belong in the shared skill copy.
+        python3 - "$src" "$dst" <<'PY'
+import shutil
+import sys
+
+shutil.copytree(sys.argv[1], sys.argv[2], symlinks=True,
+                ignore=shutil.ignore_patterns(".git", ".creator-rsi"))
+PY
+      else
+        cp -R "$src" "$dst"
       fi
       echo "  ✓ copied:    $s"
     fi
@@ -247,7 +256,8 @@ fi
 echo ""
 echo "✅ Install complete!"
 echo ""
-echo "Next steps:"
+echo "Video reviews and style references: creator-rsi (no initialization required)"
+echo "For the full publishing workflow:"
 echo "  1. cd into your content project (or create one):"
 echo "       mkdir ~/my-channel && cd ~/my-channel"
 echo ""
@@ -258,10 +268,10 @@ echo "       初始化"
 echo "       (or: 初始化 cheat-on-content)"
 echo ""
 if [[ "$TARGET_AGENT" == "claude" || "$TARGET_AGENT" == "all" ]]; then
-  echo "Verify Claude install: ls -la ~/.claude/skills/ | grep cheat"
+  echo "Verify Claude install: ls -la ~/.claude/skills/ | grep -E 'cheat|creator-rsi'"
 fi
 if [[ "$TARGET_AGENT" == "codex" || "$TARGET_AGENT" == "all" ]]; then
-  echo "Verify Codex install:  ls -la ~/.codex/skills/ | grep cheat"
+  echo "Verify Codex install:  ls -la ~/.codex/skills/ | grep -E 'cheat|creator-rsi'"
   echo "Note: restart Codex if the new skills do not appear in the current session."
 fi
 echo ""

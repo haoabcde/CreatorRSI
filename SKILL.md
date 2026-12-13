@@ -1,25 +1,16 @@
 ---
 name: cheat-on-content
-description: 给所有想把"感觉"变成可校准预测的内容创作者。**方法论通用**——打分 → 盲预测 → T+3d 复盘 → 进化 rubric 的循环适用任何能被量化（播放 / 阅读 / 收听 / 点击）的内容。**rubric 是循环的内容，不是循环本身**——当前内置一份观点视频 rubric（参考博主 25+ 视频拟合），其他形态可借这套起步并 bump 调权重。**强烈建议导入对标账号**作为初始信号源（/cheat-learn-from）。触发词："初始化"/"打分这篇"/"启动预测"/"已发布"/"复盘"/"升级 rubric"/"推荐选题"/"抓热点"/"状态"/"找对标"/"learn from"。**首次使用必须先跑 /cheat-init。**
+description: CreatorRSI 创作工作流，支持视频、公众号和小红书。历史播放数据分析、下一条选题、验证剪辑建议、收藏镜头和教程可直接使用。原有评分、盲预测、发布登记和复盘沿用 cheat-* 技能。
 argument-hint: "[draft-path] [--format video|article|xhs]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Skill, mcp__llm-chat__chat
 ---
 
-# 网红作弊器 / Cheat on Content
+# CreatorRSI
 
-> 🎯 **方法论通用，rubric 当前内置观点视频版**
->
-> **方法论**（5 阶段闭环）：任何能被量化的内容形态都适用——视频 / 文章 / 播客 / Newsletter / 短文 thread。
->
-> **当前内置 rubric**：观点类视频（评论 / 时评 / 论说 / 议题讨论 / 个人观点表达），7 个维度由参考博主 25+ 已发样本拟合而来。如果你做其他形态，需要：
-> - 自己写一份 rubric（参照 [starter-rubrics/opinion-video-zero.md](starter-rubrics/opinion-video-zero.md) 的格式）
-> - 或等内置扩展（长文 / 短文 / 播客 starter 在批次 3 路线图）
->
-> 默认假设：**用户是从零开始的新人**。cold-start 期会标低 confidence，不强行制造精确感；随着 `formats.<format>.calibration_samples` 增长，预测自动变得更完整。
+先区分两种任务。
 
-把内容创作变成可校准预测循环：**打分 → 预测 → 发布 → 复盘 → 进化 rubric**。
-
-本文件是**总协议 + 路由器**。具体每个阶段的工作流在 `skills/cheat-*/SKILL.md` 各子 skill 里。
+- 根据已发布视频的数据选题、分析成片、核对上次的建议，或收藏和学习视频风格，直接使用 [creator-rsi](skills/creator-rsi/SKILL.md)。无需初始化，不要求已有预测，不写校准池。
+- 要做正式的发布前评分、盲预测、发布登记和校准时，按下文的 `cheat-*` 流程执行。旧版入口名 `cheat-on-content` 继续兼容。
 
 ## Codex compatibility
 
@@ -61,7 +52,7 @@ Codex 没有 Claude Code 的 slash-command harness。安装到 Codex 后，按�
 2. 默认格式：`.cheat-state.json` 的 `default_format` 字段
 3. `/cheat-init` 时选择
 
-**硬性格式门槛**：除 `/cheat-init` 外，所有动作在读取 rubric、写 state、创建产物目录或选择 adapter 前，必须先解析出唯一 `format`。
+**硬性格式门槛**：除 `/cheat-init` 和 `creator-rsi` 外，所有动作在读取 rubric、写 state、创建产物目录或选择 adapter 前，必须先解析出唯一 `format`。
 
 解析顺序：显式 `--format` → prediction header 的 `Format` → 输入路径前缀（`videos/` / `articles/` / `xhs/`）→ `.cheat-state.json.default_format` → legacy `content_form` 推断。仍无法唯一确定时，必须询问用户，禁止默认乱选 `video` / `article` / `xhs`。
 
@@ -75,6 +66,7 @@ Codex 没有 Claude Code 的 slash-command harness。安装到 Codex 后，按�
 
 | 用户说 | 调用 | 前置条件 |
 |---|---|---|
+| "根据播放数据推荐下一条" / "复盘旧片" / "查上次建议" / "收藏风格、找教程" | `creator-rsi` | 不要求频道状态或事前预测 |
 | "初始化" / "init" / "首次使用" | `/cheat-init` | 无（这是入口） |
 | "找对标" / "学这个账号" / "拆这几个对标视频" / "learn from" / "导入对标账号" | `/cheat-learn-from` | 已 init；cold-start 强烈建议；后续可随时 --append / --replace |
 | "找选题" / "我不知道拍什么" / "seed" / "找前 5 个选题" | `/cheat-seed` | 已 init（cold-start 用户专用一次性种子动作） |
@@ -97,7 +89,7 @@ Codex 没有 Claude Code 的 slash-command harness。安装到 Codex 后，按�
 
 > 拍 vs 发分两个动作：buffer 警戒系统需要明确知道"拍了但没发"vs"已发"两种状态。详见 [shared-references/cadence-protocol.md](shared-references/cadence-protocol.md)。
 
-**State detection**（首次接到非 init 触发词时执行）：
+**State detection**（仅用于需要频道状态的原有流程）：
 1. 检查用户当前目录是否有 `.cheat-state.json` → 没有 → 强制路由到 `/cheat-init`
 2. 解析 `--format`、prediction header 或 `.cheat-state.json.default_format` → 得到当前格式
 3. 读取 `formats.<format>.calibration_samples` → 派生 confidence 等级；不再写 `mode`
@@ -130,6 +122,7 @@ skill 期望用户的项目布局如下。`/cheat-init` 会创建缺失项；**�
 
 ```
 <user-content-project>/
+├── .creator-rsi/                     # 可选的本地播放记录、建议和风格笔记
 ├── rubric_notes.md                    # 评分规则的真实来源
 ├── rubric-memo.md                     # bump / retro 观察证据，blind 硬禁读
 ├── WORKFLOW.md                        # 5 阶段流程文档（cheat-init 创建）
@@ -173,10 +166,11 @@ skill 期望用户的项目布局如下。`/cheat-init` 会创建缺失项；**�
 ### 本 skill 包
 
 ```
-cheat-on-content/
+CreatorRSI/
 ├── SKILL.md                           # 本文件（总协议 + 路由）
-├── README.md                          # 营销门面
+├── README.md                          # 项目介绍与快速上手
 ├── skills/                            # 子 skill 集
+│   ├── creator-rsi/SKILL.md           # 视频反馈和风格学习
 │   ├── cheat-init/SKILL.md            # ✅ 入口：onboarding 与脚手架
 │   ├── cheat-learn-from/SKILL.md      # ✅ 对标账号导入（拆 pattern + 派生 base rubric 信号）
 │   ├── cheat-seed/SKILL.md            # ✅ Cold-start 选题启动器（brainstorm + 可选 draft）

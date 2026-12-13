@@ -7,6 +7,8 @@ allowed-tools: Bash(*), Read, Edit, Write, Glob, Grep, Skill
 
 # /cheat-retro — 数据回收与复盘
 
+旧视频没有事前预测，或想批量复盘视频、核对上次剪辑建议时，用 [CreatorRSI 历史复盘](../creator-rsi/SKILL.md)。这类观察不得补成盲预测。
+
 抓 T+N 天的实际表现 → 对比预测 → 提炼新观察 → 写入 rubric-memo.md。**只追加 `## 复盘` 段，绝不改预测段**。`rubric_notes.md` 是 blind 白名单，只能保存通用公式、维度定义和抽象规则，不能写入样本名、实绩、评论、链接或播放/阅读数。
 
 ## Overview

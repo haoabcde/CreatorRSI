@@ -1,100 +1,90 @@
-# Cheat Content Hub
+# CreatorRSI
 
-**把每一条内容变成可校准的实验——视频、公众号、小红书三格式通用。**
+**让 AI 也复盘自己的建议。**
 
-大部分创作者活在同一个赌局里：发布 → 数据出来 → 学不到东西 → 下一次继续赌。跑过 200 条的博主跟跑过 1 条的差距不到 10%，因为他们没在每次赌局后**记账**。
+上次，AI 建议你把成片效果放到前两秒。你照做了，划走的人少了，看完的人也少了。下一条还要这么剪吗？
 
-Cheat Content Hub 是一个 Claude Code / Codex skill 套件，让每一次判断都被记录、被复盘、被吸收进下一次：
+CreatorRSI 是给创作者用的开源 AI 助手，支持 Codex 和 Claude Code。它把过去的作品、这次做的改动和发布后的反馈放在一起，帮你选下一条拍什么，找出值得回看的片段，再检查上一次的建议是否还值得用。
 
-📊 打分 → 🎯 盲预测 → 🚀 发布 → 📈 T+3 天复盘 → 🧬 进化你的评分公式
+[看一份完整复盘](examples/loop/review.md) · [用自己的播放记录](docs/video-review.md) · [收藏镜头和教程](skills/creator-rsi/SKILL.md) · [原有创作流程](SKILL.md)
 
-跑一个月 = 你有了一份**只属于你的爆款公式**。跑三个月 = 你比刚开始的自己强 10 倍。
+## 一条建议的前后
 
-它是 [XBuilderLAB/cheat-on-content](https://github.com/XBuilderLAB/cheat-on-content) 的多格式扩展版：官方版聚焦视频，本版把**公众号长文**和**小红书图文**做成一等公民，并补上了写稿 → 排版 → 配图的完整创作链。
+下面是五条**虚构视频**中的一次试验。拍摄前约好，先放布光前后对比，目标是让 2 秒跳出率至少降低 5 个百分点，同时完播率最多下降 3 个百分点。
 
----
+| 发布后 72 小时 | 此前两条同类视频的中位数 | 这次 | 判断 |
+| --- | ---: | ---: | --- |
+| 2 秒跳出率 | 48% | 39% | 少了 9 个百分点，达到目标 |
+| 完播率 | 28% | 21% | 少了 7 个百分点，超出可接受范围 |
 
-## 三种内容格式
+**下一条继续拍布光，先暂停照搬这个开头。** 下一期可以回答观众的问题「怎么保留桌面上的光斑？」剪之前，先回看上一期揭晓效果后的演示，检查是否重复。只有汇总数字时，还无法确定观众在哪一秒离开，或哪次剪辑造成了变化。
 
-| 格式 | 标识 | 产物目录 | 内置 rubric | 数据平台 |
-|---|---|---|---|---|
-| 视频 | `video` | `videos/` | 观点视频（参考博主 25+ 样本拟合） | 抖音 / B 站 / LinkedIn / 视频号 |
-| 公众号长文 | `article` | `articles/` | 公众号文章（含 cold-start zero 版） | 微信公众号后台 |
-| 小红书图文 | `xhs` | `xhs/` | 小红书笔记（含 cold-start zero 版） | 小红书创作者中心 |
+如果目标换成涨粉，同一批样本会推荐声音处理。这个方向每千次播放新增关注的中位数是 5 人，桌面布光是 3 人。
 
-每种格式独立追踪 rubric 版本、校准样本数、待复盘队列（schema 1.5 的 `formats.<format>` 命名空间），rubric 各自进化互不干扰。校准池按格式过滤，跨格式的数据永远不进同一次验证。
+这就是项目名里 **RSI（Recursive Self-Improvement，递归自我改进）** 的含义。每轮复盘既检查作品，也检查 AI 上轮给的建议。改变的是下一轮能用的判断依据，模型权重保持不变。
 
-## 工作流闭环
+## 一分钟试跑
 
-**选题** → **调研** → **写稿** → **打分** → **盲预测** → **发布** → **复盘** → **升级 rubric**
+只需 Python 3.9 或更高版本。下面的命令在本地读取示例，直接输出 Markdown，无需登录平台、安装依赖或配置模型密钥。
 
-| 阶段 | video | article | xhs |
-|---|---|---|---|
-| 选题 | cheat-seed + cheat-trends | cheat-seed + aihot | cheat-seed + aihot |
-| 写稿 | 自己写脚本 | 按模板 + 编辑工作流 | cheat-seed 短版 |
-| 配图/排版 | — | 自建（[引导流程](shared-references/custom-format-skills.md)） | 自建（同左） |
-| 打分预测 | cheat-score + cheat-predict | 同左（article rubric） | 同左（xhs rubric） |
-| 发布登记 | cheat-shoot → cheat-publish | cheat-publish | cheat-publish |
-| 复盘 | cheat-retro（T+3d） | cheat-retro（T+7d） | cheat-retro（T+3d） |
-
-### 三条不可妥协的原则
-
-1. **盲预测**：预测必须在看到任何实际数据**之前**写完。写完即 immutable——hook 在工具层物理强制，不是君子协定
-2. **升级 = 全量重打**：rubric 升级时，同格式校准池全部用新公式重打分；新排序与实绩排序 ≥4/5 不一致则拒绝升级；必须经跨模型独立审核
-3. **rubric 是工作台不是博物馆**：被推翻或被吸收的观察**删掉**，不留考古层
-
-### 打分通道隔离（3-channel 模型）
-
-- **A** = 主对话：决策、写复盘、交互
-- **B** = blind sub-agent：上下文隔离打分，硬拒绝读任何实绩数据
-- **C** = 跨模型 audit：bump 终局由外部 LLM 独立 sanity check
-
-### 内容守护 hook（article/xhs）
-
-content-guard 在 Write 之前强制：项目已 init → 草稿必须带模板 metadata 头 → AI/科技资讯内容必须先走 aihot 拿数据（不允许用训练数据当新闻写）。
-
-## 安装
-
-```bash
-git clone https://github.com/haoabcde/cheat-content-hub.git
-cd cheat-content-hub
-bash install.sh          # symlink 18 个子 skill 到 Claude Code 和/或 Codex
+```sh
+git clone https://github.com/haoabcde/CreatorRSI.git
+cd CreatorRSI
+python3 skills/creator-rsi/review.py examples/loop/videos.csv --plans examples/loop/plans.json
 ```
 
-然后在你的内容项目目录里对 Claude 说：**「初始化」**（等价于 `/cheat-init`）。init 会问你主攻格式（video / article / xhs）、创建目录结构、装 hook、写 state。
+把目标换成每千次播放带来的新增关注，看看推荐有什么变化。
 
-常用触发词（自然语言即可）：
+```sh
+python3 skills/creator-rsi/review.py examples/loop/videos.csv --plans examples/loop/plans.json --goal 每千播放新增关注
+```
 
-| 说 | 做什么 |
-|---|---|
-| 「抓热点」 | 拉取热点进选题池（aihot / 微博 / 知乎） |
-| 「打分这篇 xxx」 | 按当前格式 rubric 给草稿打分 |
-| 「启动预测」 | 写 immutable 盲预测日志 |
-| 「已发布 [链接]」 | 登记发布，进入待复盘队列 |
-| 「复盘」 | 实绩对账，沉淀观察到 rubric-memo |
-| 「升级 rubric」 | 5 步验证的公式进化（含跨模型审核） |
-| 「状态」 | 看板：rubric 版本 / 校准样本 / 待复盘 / 候选池 |
+用自己的数据时，参考 [CSV 样例](examples/loop/videos.csv) 和[字段说明](docs/video-review.md)。以前发过的视频也能直接分析。没有事先记录的建议就省略 `--plans`。
 
-## 数据来源 adapters
+## 在 Codex 或 Claude Code 里用
 
-`adapters/perf-data/` 下是各平台的数据抓取器（Playwright 登录态只读自己的创作者后台，不抓公开内容、不自动发布）：
+在仓库里打开对话，让 Agent 先读 [CreatorRSI 技能](skills/creator-rsi/SKILL.md)。可以直接这样说。
 
-- **douyin-session**（抖音）、**bilibili-stat**（B 站）、**linkedin-session**、**wechat-channels**（视频号，⚠️ 上游作者声明未做真机验证）、**xhs-explore**（小红书，含公开页兜底/归档/账号汇总）
-- `adapters/trend-sources/`：aihot（AI 资讯）、微博热搜、知乎热榜
-- `adapters/script-extraction/whisper/`：视频文案提取
+> 这是我最近十条视频的后台导出。目标是涨粉。下条最值得拍什么？给我两条以前发过的视频作依据。
 
-公众号文章没有官方数据 API，复盘走手动粘贴（阅读/在看/点赞）或截图转录。
+> 对照成片和留存曲线，找一处最值得重剪的地方。写清时间码、那一刻发生了什么、下次怎么验证。
 
-## 与官方版的关系
+> 我喜欢这个视频第 8 秒字幕被路人挡住的效果。帮我拆做法，找能跟着练的中文教程，放进风格库。
 
-本仓库基于 [XBuilderLAB/cheat-on-content](https://github.com/XBuilderLAB/cheat-on-content) 扩展，官方代码基线持续同步合并。主要差异：
+> 上次你让我先放结果。我照做了。看看这次的数据，告诉我这条建议还该不该留。
 
-- 多格式路由与 schema 1.5（`default_format` + `formats.<format>` 命名空间）
-- 公众号 / 小红书 rubric、模板与编辑工作流
-- aihot（AI 热点）等创作链 skill；配图/排版刻意留白——发截图或描述即可走[引导流程](shared-references/custom-format-skills.md)自建
-- content-guard 内容守护 hook
-- 更完整的迁移系统与回归测试（state 迁移 / hook / 工作流审计）
+脚本负责分组、计算和核对结果。Agent 结合你提供的素材、文稿、评论和参考片给出创作建议。看不到成片或留存曲线时，它应标明还缺什么证据。
 
-## License
+## 先把喜欢的镜头存下来
 
-MIT
+只有一句描述也能开始。每种做法对应一份 Markdown 笔记，可以慢慢补上参考原帖、关键帧、教程、练习和试做结果。
+
+```sh
+python3 skills/creator-rsi/styles.py save wall-text '被行人挡住的字幕' --note '第 8 秒，字像贴在墙上' --tags 字幕 遮挡 跟踪
+python3 skills/creator-rsi/styles.py find 遮挡
+```
+
+保存时可用 `--source` 附上参考链接，用 `--tutorial` 附上教程。打开本地的 `.creator-rsi/styles/index.html` 就能搜索和筛选。手动改过笔记后，运行 `python3 skills/creator-rsi/styles.py build` 刷新。资料默认保存在运行命令的目录。这个仓库已忽略 `.creator-rsi/`。在其他项目中使用时，记得把这行也加进对应的 `.gitignore`。
+
+## 原来的功能还在
+
+CreatorRSI 由原仓库 `cheat-content-hub` 更名而来，基于 [XBuilderLAB/cheat-on-content](https://github.com/XBuilderLAB/cheat-on-content) 扩展。原有的短视频、公众号和小红书图文流程继续可用。旧项目可以沿用自己的目录、`.cheat-state.json` 和 `cheat-*` 命令。
+
+| 想做的事 | 入口 |
+| --- | --- |
+| 从真实经历或热点整理选题 | [cheat-seed](skills/cheat-seed/SKILL.md) · [cheat-trends](skills/cheat-trends/SKILL.md) |
+| 从候选池选稿，或看历史视频适合延续什么方向 | [cheat-recommend](skills/cheat-recommend/SKILL.md) · [creator-rsi](skills/creator-rsi/SKILL.md) |
+| 发布前评分、独立预测，发布后核对 | [cheat-score](skills/cheat-score/SKILL.md) · [cheat-predict](skills/cheat-predict/SKILL.md) · [cheat-retro](skills/cheat-retro/SKILL.md) |
+| 用历史样本检验评分规则的变化 | [cheat-bump](skills/cheat-bump/SKILL.md) |
+
+需要跨项目调用时，可用 `bash install.sh --all` 为 Claude Code 和 Codex 建立用户级技能链接。也可单选 `--claude` 或 `--codex`。在单独的内容目录里说「初始化」，再开始完整的发布与预测流程。卸载用 `bash uninstall.sh --all`。只试跑上面的两个脚本可跳过安装和初始化。
+
+## 接下来做什么
+
+- 让已授权的[平台适配器](adapters/perf-data/)把新数据直接送到同一份复盘里，减少手动整理 CSV 的工作。
+- 把逐秒留存与对应版本的镜头、字幕和声音对齐，点进报告就能回看片段。
+- 追踪同一条建议在不同作品上的结果，让反复失败的建议退出推荐，并能查看调整原因。
+
+当前分析从用户提供的本地记录开始，按平台、账号和观察窗口拆开。没有默认后台任务，也不会自动登录或发布。示例中的判断只适用于这批虚构数据。
+
+[MIT 许可](LICENSE)
